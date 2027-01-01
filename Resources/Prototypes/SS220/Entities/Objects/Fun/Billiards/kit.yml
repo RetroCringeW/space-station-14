@@ -1,0 +1,58 @@
+# © SS220, An EULA/CLA with a hosting restriction, full text: https://raw.githubusercontent.com/SerbiaStrong-220/space-station-14/master/CLA.txt
+
+# Use a wrench once on a pack on the floor to unpack a movable section,
+# then rotate and wrench the section into place. No electronics or power.
+- type: entity
+  id: SS220BilliardReturnFlatpack
+  parent: BaseFlatpack
+  name: packed billiard table return section
+  description: Put it on the floor and unfold it with a wrench.
+  components:
+  - type: Flatpack
+    entity: SS220BilliardTableReturn
+    qualityNeeded: Anchoring
+
+- type: entity
+  id: SS220BilliardSideFlatpack
+  parent: BaseFlatpack
+  name: packed billiard table side section
+  description: Put it on the floor and unfold it with a wrench.
+  components:
+  - type: Flatpack
+    entity: SS220BilliardTableSide
+    qualityNeeded: Anchoring
+
+- type: entity
+  id: SS220BilliardCornerFlatpack
+  parent: BaseFlatpack
+  name: packed billiard table corner section
+  description: Put it on the floor and unfold it with a wrench.
+  components:
+  - type: Flatpack
+    entity: SS220BilliardTableCorner
+    qualityNeeded: Anchoring
+
+- type: entity
+  id: SS220BilliardTestKit
+  parent: CrateGenericSteel
+  name: billiard table test kit
+  description: Six packed sections, a wrench, a cue, a rack and seven balls for a 2 by 3 table.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SS220BilliardReturnFlatpack
+        - id: SS220BilliardSideFlatpack
+        - id: SS220BilliardCornerFlatpack
+          amount: 4
+        - id: Wrench
+        - id: SS220BilliardCue
+        - id: SS220BilliardCueBall
+        - id: SS220BilliardRedBall
+        - id: SS220BilliardYellowBall
+        - id: SS220BilliardBlueBall
+        - id: SS220BilliardGreenBall
+        - id: SS220BilliardPurpleBall
+        - id: SS220BilliardOrangeBall
+        - id: SS220BilliardRack

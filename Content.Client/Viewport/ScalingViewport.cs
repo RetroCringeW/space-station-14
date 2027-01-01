@@ -124,6 +124,15 @@ namespace Content.Client.Viewport
             RectClipContent = true;
         }
 
+        //SS220-billiards begin
+        protected override void MouseWheel(GUIMouseWheelEventArgs args)
+        {
+            base.MouseWheel(args);
+            if (!args.Handled)
+                _entityManager.EventBus.RaiseEvent(EventSource.Local, args);
+        }
+        //SS220-billiards end
+
         protected override void KeyBindDown(GUIBoundKeyEventArgs args)
         {
             base.KeyBindDown(args);

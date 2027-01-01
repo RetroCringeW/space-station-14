@@ -1,0 +1,75 @@
+# © SS220, An EULA/CLA with a hosting restriction, full text: https://raw.githubusercontent.com/SerbiaStrong-220/space-station-14/master/CLA.txt
+
+# The same construction nodes identify finished sections for MultipartMachine.
+# These optional furniture recipes make the table buildable without a test crate.
+- type: constructionGraph
+  id: SS220BilliardTableReturn
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: tray
+      steps:
+      - material: WoodPlank
+        amount: 3
+      - material: Steel
+        amount: 1
+      - material: Cloth
+        amount: 1
+        doAfter: 2
+    - to: side
+      steps:
+      - material: WoodPlank
+        amount: 2
+      - material: Cloth
+        amount: 1
+        doAfter: 2
+    - to: corner
+      steps:
+      - material: WoodPlank
+        amount: 2
+      - material: Cloth
+        amount: 1
+        doAfter: 2
+  - node: tray
+    entity: SS220BilliardTableReturn
+  - node: side
+    entity: SS220BilliardTableSide
+  - node: corner
+    entity: SS220BilliardTableCorner
+
+- type: construction
+  id: SS220BilliardTableReturn
+  graph: SS220BilliardTableReturn
+  startNode: start
+  targetNode: tray
+  category: construction-category-furniture
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: construction
+  id: SS220BilliardTableSide
+  graph: SS220BilliardTableReturn
+  startNode: start
+  targetNode: side
+  category: construction-category-furniture
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: construction
+  id: SS220BilliardTableCorner
+  graph: SS220BilliardTableReturn
+  startNode: start
+  targetNode: corner
+  category: construction-category-furniture
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked

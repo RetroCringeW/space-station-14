@@ -1,0 +1,148 @@
+# © SS220, An EULA/CLA with a hosting restriction, full text: https://raw.githubusercontent.com/SerbiaStrong-220/space-station-14/master/CLA.txt
+
+- type: entity
+  id: SS220BilliardBallBase
+  parent: BaseItem
+  abstract: true
+  components:
+  - type: BilliardBall
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: Objects/Fun/Tabletop/generic_pieces.rsi
+    state: white
+    scale: 0.23,0.23
+  - type: Physics
+    fixedRotation: true
+  # A sleeping ball must remain a collision partner when it is hit.
+  - type: CollisionWake
+    enabled: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.0625
+        density: 20
+        restitution: 0.82
+        friction: 0.05
+        mask:
+        - Billiards
+        - ItemMask
+        layer:
+        - Billiards
+  - type: TileFrictionModifier
+    modifier: 0.09
+
+- type: entity
+  id: SS220BilliardCueBall
+  parent: SS220BilliardBallBase
+  name: cue ball
+  description: Place the white ball on the felt, then aim the cue at a point on the table.
+  components:
+  - type: BilliardBall
+    cueBall: true
+
+- type: entity
+  id: SS220BilliardRedBall
+  parent: SS220BilliardBallBase
+  name: red billiard ball
+  description: A red object ball.
+  components:
+  - type: Sprite
+    color: "#F85B55"
+
+- type: entity
+  id: SS220BilliardYellowBall
+  parent: SS220BilliardBallBase
+  name: yellow billiard ball
+  description: A yellow object ball.
+  components:
+  - type: Sprite
+    color: "#F6CA47"
+
+- type: entity
+  id: SS220BilliardBlueBall
+  parent: SS220BilliardBallBase
+  name: blue billiard ball
+  description: A blue object ball.
+  components:
+  - type: Sprite
+    color: "#4C8FF6"
+
+- type: entity
+  id: SS220BilliardGreenBall
+  parent: SS220BilliardBallBase
+  name: green billiard ball
+  description: A green object ball.
+  components:
+  - type: Sprite
+    color: "#54BC5E"
+
+- type: entity
+  id: SS220BilliardPurpleBall
+  parent: SS220BilliardBallBase
+  name: purple billiard ball
+  description: A purple object ball.
+  components:
+  - type: Sprite
+    color: "#AC73DE"
+
+- type: entity
+  id: SS220BilliardOrangeBall
+  parent: SS220BilliardBallBase
+  name: orange billiard ball
+  description: An orange object ball.
+  components:
+  - type: Sprite
+    color: "#F69C47"
+
+- type: entity
+  id: SS220BilliardRack
+  parent: BaseItem
+  name: billiard rack
+  description: Use on the felt to arrange six coloured balls and a white cue ball from this table and its ball return.
+  components:
+  - type: BilliardRack
+  - type: Item
+    size: Small
+  - type: Sprite
+    layers:
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#A87647"
+      scale: 0.62,0.075
+      offset: 0,-0.24
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#A87647"
+      scale: 0.075,0.62
+      offset: -0.15,0.028
+      rotation: -30
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#A87647"
+      scale: 0.075,0.62
+      offset: 0.15,0.028
+      rotation: 30
+
+- type: entity
+  id: SS220BilliardCue
+  parent: BaseItem
+  name: billiard cue
+  description: Activate the cue in hand to grip it with both hands. Scroll over the play area to adjust power, then stand near the white ball and click a point on the felt to aim.
+  components:
+  - type: BilliardCue
+    shotSpeed: 4.5
+  - type: Wieldable
+    # This cue uses the ordinary inhand-left / inhand-right sprite in both grips.
+    wieldedInhandPrefix: null
+  - type: AdjustableShotPower
+    level: 4
+    requiresWield: true
+  - type: Item
+    size: Normal
+    sprite: Objects/Misc/chopstick.rsi
+  - type: Sprite
+    sprite: Objects/Misc/chopstick.rsi
+    state: icon
+    scale: 1.35,1.35

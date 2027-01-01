@@ -1,0 +1,377 @@
+# © SS220, An EULA/CLA with a hosting restriction, full text: https://raw.githubusercontent.com/SerbiaStrong-220/space-station-14/master/CLA.txt
+
+# A 2 × 3 table. In its default orientation the return sits in the middle of
+# the WEST edge. The four identical corner sections are rotated into place.
+- type: entity
+  id: SS220BilliardSectionBase
+  abstract: true
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: BilliardSection
+  - type: Clickable
+  - type: Transform
+    anchored: false
+    noRot: false
+  - type: Physics
+    bodyType: Dynamic
+  - type: Anchorable
+  - type: Rotatable
+    rotateWhilePulling: false
+  - type: Pullable
+
+- type: entity
+  id: SS220BilliardStraightBase
+  parent: SS220BilliardSectionBase
+  abstract: true
+  components:
+  - type: Fixtures
+    fixtures:
+      footprint:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.47,-0.47,0.47,0.47"
+        density: 65
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+      northCushion:
+        shape: !type:PolygonShape
+          vertices:
+          - -0.497,0.145
+          - -0.35,0.145
+          - -0.35,0.5
+          - -0.497,0.5
+        layer:
+        - Billiards
+        restitution: 0.82
+        friction: 0.05
+      southCushion:
+        shape: !type:PolygonShape
+          vertices:
+          - -0.497,-0.5
+          - -0.35,-0.5
+          - -0.35,-0.145
+          - -0.497,-0.145
+        layer:
+        - Billiards
+        restitution: 0.82
+        friction: 0.05
+      behindPocket:
+        shape: !type:PolygonShape
+          vertices:
+          - -0.497,-0.148
+          - -0.476,-0.148
+          - -0.476,0.148
+          - -0.497,0.148
+        layer:
+        - Billiards
+        restitution: 0.82
+        friction: 0.05
+      pocket:
+        shape: !type:PhysShapeCircle
+          radius: 0.0625
+          position: -0.425,0
+        hard: false
+        layer:
+        - Billiards
+
+- type: entity
+  id: SS220BilliardTableReturn
+  parent: SS220BilliardStraightBase
+  name: billiard table return section
+  description: The side with the ball tray. Anchor it, then examine it for the remaining positions.
+  components:
+  - type: Sprite
+    drawdepth: Objects
+    noRot: false
+    layers:
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#176951"
+      scale: 1,1
+      offset: 0,0
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#38282B"
+      scale: 0.03,1
+      offset: -0.485,0
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#AF7543"
+      scale: 0.09,1
+      offset: -0.425,0
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#104A3D"
+      scale: 0.04,0.36
+      offset: -0.36,0.32
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#104A3D"
+      scale: 0.04,0.36
+      offset: -0.36,-0.32
+    - sprite: Objects/Fun/Tabletop/generic_pieces.rsi
+      state: white
+      color: "#C9A666"
+      scale: 0.39,0.39
+      offset: -0.375,0
+    - sprite: Objects/Fun/Tabletop/generic_pieces.rsi
+      state: white
+      color: "#14191B"
+      scale: 0.32,0.32
+      offset: -0.375,0
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#322928"
+      scale: 0.055,0.2
+      offset: -0.4575,-0.27
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#E3BC74"
+      scale: 0.023,0.125
+      offset: -0.455,-0.27
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#E3CD94"
+      scale: 0.036,0.05
+      offset: -0.427,0.34
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#E3CD94"
+      scale: 0.036,0.05
+      offset: -0.427,-0.34
+  - type: ContainerContainer
+    containers:
+      billiard-return: !type:Container {}
+  - type: Construction
+    graph: SS220BilliardTableReturn
+    node: tray
+  - type: MultipartMachine
+    parts:
+      enum.BilliardTablePart.NorthWest:
+        component: MultipartMachinePart
+        offset: 0,1
+        rotation: -90
+        ghostProto: SS220BilliardTableCorner
+        graph: SS220BilliardTableReturn
+        expectedNode: corner
+      enum.BilliardTablePart.NorthEast:
+        component: MultipartMachinePart
+        offset: 1,1
+        rotation: 180
+        ghostProto: SS220BilliardTableCorner
+        graph: SS220BilliardTableReturn
+        expectedNode: corner
+      enum.BilliardTablePart.OppositeRail:
+        component: MultipartMachinePart
+        offset: 1,0
+        rotation: 180
+        ghostProto: SS220BilliardTableSide
+        graph: SS220BilliardTableReturn
+        expectedNode: side
+      enum.BilliardTablePart.SouthWest:
+        component: MultipartMachinePart
+        offset: 0,-1
+        rotation: 0
+        ghostProto: SS220BilliardTableCorner
+        graph: SS220BilliardTableReturn
+        expectedNode: corner
+      enum.BilliardTablePart.SouthEast:
+        component: MultipartMachinePart
+        offset: 1,-1
+        rotation: 90
+        ghostProto: SS220BilliardTableCorner
+        graph: SS220BilliardTableReturn
+        expectedNode: corner
+
+- type: entity
+  id: SS220BilliardTableSide
+  parent: SS220BilliardStraightBase
+  name: billiard table side section
+  description: A straight cushion with a side pocket. Rotate the pocket outwards before anchoring.
+  components:
+  - type: Sprite
+    drawdepth: Objects
+    noRot: false
+    layers:
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#176951"
+      scale: 1,1
+      offset: 0,0
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#38282B"
+      scale: 0.03,1
+      offset: -0.485,0
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#AF7543"
+      scale: 0.09,1
+      offset: -0.425,0
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#104A3D"
+      scale: 0.04,0.36
+      offset: -0.36,0.32
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#104A3D"
+      scale: 0.04,0.36
+      offset: -0.36,-0.32
+    - sprite: Objects/Fun/Tabletop/generic_pieces.rsi
+      state: white
+      color: "#C9A666"
+      scale: 0.39,0.39
+      offset: -0.375,0
+    - sprite: Objects/Fun/Tabletop/generic_pieces.rsi
+      state: white
+      color: "#14191B"
+      scale: 0.32,0.32
+      offset: -0.375,0
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#E3CD94"
+      scale: 0.036,0.05
+      offset: -0.427,0.34
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#E3CD94"
+      scale: 0.036,0.05
+      offset: -0.427,-0.34
+  - type: MultipartMachinePart
+  - type: Construction
+    graph: SS220BilliardTableReturn
+    node: side
+
+- type: entity
+  id: SS220BilliardTableCorner
+  parent: SS220BilliardSectionBase
+  name: billiard table corner section
+  description: A pair of cushions around a corner pocket. Rotate the pocket outwards before anchoring.
+  components:
+  - type: Sprite
+    drawdepth: Objects
+    noRot: false
+    layers:
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#176951"
+      scale: 1,1
+      offset: 0,0
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#38282B"
+      scale: 0.03,1
+      offset: -0.485,0
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#AF7543"
+      scale: 0.09,1
+      offset: -0.425,0
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#38282B"
+      scale: 1,0.03
+      offset: 0,-0.485
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#AF7543"
+      scale: 0.97,0.09
+      offset: 0.015,-0.425
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#104A3D"
+      scale: 0.04,0.76
+      offset: -0.36,0.12
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#104A3D"
+      scale: 0.76,0.04
+      offset: 0.12,-0.36
+    - sprite: Objects/Fun/Tabletop/generic_pieces.rsi
+      state: white
+      color: "#C9A666"
+      scale: 0.39,0.39
+      offset: -0.375,-0.375
+    - sprite: Objects/Fun/Tabletop/generic_pieces.rsi
+      state: white
+      color: "#14191B"
+      scale: 0.32,0.32
+      offset: -0.375,-0.375
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#E3CD94"
+      scale: 0.036,0.05
+      offset: -0.427,0.187
+    - sprite: Decals/Overlays/markups.rsi
+      state: square
+      color: "#E3CD94"
+      scale: 0.05,0.036
+      offset: 0.187,-0.427
+  - type: Fixtures
+    fixtures:
+      footprint:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.47,-0.47,0.47,0.47"
+        density: 65
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+      longCushion:
+        shape: !type:PolygonShape
+          vertices:
+          - -0.497,-0.24
+          - -0.35,-0.24
+          - -0.35,0.5
+          - -0.497,0.5
+        layer:
+        - Billiards
+        restitution: 0.82
+        friction: 0.05
+      shortCushion:
+        shape: !type:PolygonShape
+          vertices:
+          - -0.24,-0.497
+          - 0.5,-0.497
+          - 0.5,-0.35
+          - -0.24,-0.35
+        layer:
+        - Billiards
+        restitution: 0.82
+        friction: 0.05
+      outerLipWest:
+        shape: !type:PolygonShape
+          vertices:
+          - -0.497,-0.497
+          - -0.476,-0.497
+          - -0.476,-0.235
+          - -0.497,-0.235
+        layer:
+        - Billiards
+        restitution: 0.82
+        friction: 0.05
+      outerLipSouth:
+        shape: !type:PolygonShape
+          vertices:
+          - -0.497,-0.497
+          - -0.235,-0.497
+          - -0.235,-0.476
+          - -0.497,-0.476
+        layer:
+        - Billiards
+        restitution: 0.82
+        friction: 0.05
+      pocket:
+        shape: !type:PhysShapeCircle
+          radius: 0.0625
+          position: -0.405,-0.405
+        hard: false
+        layer:
+        - Billiards
+  - type: MultipartMachinePart
+  - type: Construction
+    graph: SS220BilliardTableReturn
+    node: corner
