@@ -27,13 +27,14 @@ public sealed partial class StationAiEyeSpeedSlider : Slider
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
-        Stylesheet = new Stylesheet(Array.Empty<StyleRule>());
         var scale = _resourceCache.GetTexture(ScaleTexture);
         var pointer = _resourceCache.GetTexture(PointerTexture);
         SetSize = scale.Size;
         _scaleWidth = scale.Width;
         _grabber.MinWidth = pointer.Width;
         BackgroundStyleBoxOverride = new StyleBoxTexture { Texture = scale };
+        FillStyleBoxOverride = new StyleBoxEmpty();
+        ForegroundStyleBoxOverride = new StyleBoxEmpty();
         GrabberStyleBoxOverride = new StyleBoxTexture { Texture = pointer };
         AddSpeedLabel();
 
