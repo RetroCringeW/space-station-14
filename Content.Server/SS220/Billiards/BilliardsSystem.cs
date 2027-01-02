@@ -112,29 +112,48 @@ public sealed partial class BilliardsSystem : EntitySystem
             return;
         }
 
-        if (!TryComp<BilliardRackComponent>(args.Used, out var rack) && !HasComp<BilliardBallComponent>(args.Used))
-            return;
-
-        args.Handled = true;
-        if (!TryGetTable(ent, out var table))
+        if (TryComp<BilliardRackComponent>(args.Used, out var rack))
         {
-            Notify(args.User, "ss220-billiards-incomplete");
+            args.Handled = true;
+            UseRackOnSection(ent, args.User, args.ClickLocation, (args.Used, rack));
             return;
         }
 
-        var spot = _transform.ToMapCoordinates(args.ClickLocation);
-        if (rack != null)
+        if (HasComp<BilliardBallComponent>(args.Used))
         {
-            if (_hands.IsHolding(args.User, args.Used) && OnFelt(table, spot) &&
-                _interaction.InRangeUnobstructed(args.User, args.ClickLocation))
-                RackBalls(table, args.User, (args.Used, rack));
-
-            return;
+            args.Handled = true;
+            PlaceBall(ent, args.User, args.ClickLocation, args.Used);
         }
+    }
 
-        if (!OnFelt(table, spot, BallPlacementInset) || !_interaction.InRangeUnobstructed(args.User, args.ClickLocation))
+    private bool TryGetTableForInteraction(EntityUid section, EntityUid user, out EntityUid table)
+    {
+        if (TryGetTable(section, out table))
+            return true;
+
+        Notify(user, "ss220-billiards-incomplete");
+        return false;
+    }
+
+    private void UseRackOnSection(EntityUid section, EntityUid user, EntityCoordinates click, Entity<BilliardRackComponent> rack)
+    {
+        if (!TryGetTableForInteraction(section, user, out var table))
+            return;
+
+        var spot = _transform.ToMapCoordinates(click);
+        if (_hands.IsHolding(user, rack.Owner) && OnFelt(table, spot) && _interaction.InRangeUnobstructed(user, click))
+            RackBalls(table, user, rack);
+    }
+
+    private void PlaceBall(EntityUid section, EntityUid user, EntityCoordinates click, EntityUid ball)
+    {
+        if (!TryGetTableForInteraction(section, user, out var table))
+            return;
+
+        var spot = _transform.ToMapCoordinates(click);
+        if (!OnFelt(table, spot, BallPlacementInset) || !_interaction.InRangeUnobstructed(user, click))
         {
-            Notify(args.User, "ss220-billiards-place-on-felt");
+            Notify(user, "ss220-billiards-place-on-felt");
             return;
         }
 
@@ -144,20 +163,20 @@ public sealed partial class BilliardsSystem : EntitySystem
             if (Transform(other).ParentUid == Transform(table).GridUid &&
                 Vector2.DistanceSquared(_transform.GetWorldPosition(other), spot.Position) <= BallDiameter * BallDiameter)
             {
-                Notify(args.User, "ss220-billiards-place-on-felt");
+                Notify(user, "ss220-billiards-place-on-felt");
                 return;
             }
         }
 
-        if (!_hands.TryDrop(args.User, args.Used, args.ClickLocation))
+        if (!_hands.TryDrop(user, ball, click))
             return;
 
         // A normal item drop is clamped to the player's feet/reach. Placement on this
         // table instead uses the already validated felt position on the actual grid.
         var grid = Transform(table).GridUid!.Value;
-        _transform.SetCoordinates(args.Used, _transform.ToCoordinates(grid, spot));
-        _physics.SetLinearVelocity(args.Used, Vector2.Zero);
-        _physics.SetAngularVelocity(args.Used, 0f);
+        _transform.SetCoordinates(ball, _transform.ToCoordinates(grid, spot));
+        _physics.SetLinearVelocity(ball, Vector2.Zero);
+        _physics.SetAngularVelocity(ball, 0f);
     }
 
     private void OnAim(Entity<BilliardCueComponent> ent, ref AfterInteractEvent args)
@@ -196,11 +215,8 @@ public sealed partial class BilliardsSystem : EntitySystem
             return;
         }
 
-        if (!TryGetTable(section, out var table))
-        {
-            Notify(user, "ss220-billiards-incomplete");
+        if (!TryGetTableForInteraction(section, user, out var table))
             return;
-        }
 
         var target = _transform.ToMapCoordinates(aim);
         if (!OnFelt(table, target))
