@@ -60,16 +60,8 @@ public sealed partial class StationAiEyeSpeedHud : LayoutContainer
 
     private void BindPreset(TextureButton button, float speed)
     {
-        button.OnMouseEntered += _ =>
-        {
-            UpdatePresetColor(button, speed, true);
-            SpeedSlider.SetHighlightedSpeed(speed);
-        };
-        button.OnMouseExited += _ =>
-        {
-            UpdatePresetColor(button, speed, false);
-            SpeedSlider.SetHighlightedSpeed(null);
-        };
+        button.OnMouseEntered += _ => UpdatePresetColor(button, speed, true);
+        button.OnMouseExited += _ => UpdatePresetColor(button, speed, false);
         button.OnPressed += _ => SpeedSelected?.Invoke(speed);
         SpeedSlider.OnValueChanged += _ => UpdatePresetColor(button, speed, button.IsHovered);
         UpdatePresetColor(button, speed, false);

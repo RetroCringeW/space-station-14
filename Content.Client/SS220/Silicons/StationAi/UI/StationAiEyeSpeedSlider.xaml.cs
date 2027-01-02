@@ -15,7 +15,6 @@ public sealed partial class StationAiEyeSpeedSlider : Slider
 
     public string ScaleTexture { get; set; } = default!;
     public string PointerTexture { get; set; } = default!;
-    public string HighlightTexture { get; set; } = default!;
     public Color SelectedColor { get; set; }
     public float IdleOpacity { get; set; }
 
@@ -35,37 +34,12 @@ public sealed partial class StationAiEyeSpeedSlider : Slider
         _grabber.MinWidth = pointer.Width;
         BackgroundStyleBoxOverride = new StyleBoxTexture { Texture = scale };
         GrabberStyleBoxOverride = new StyleBoxTexture { Texture = pointer };
-
-        var highlight = _resourceCache.GetTexture(HighlightTexture);
-        ForegroundStyleBoxOverride = new StyleBoxTexture { Texture = highlight, Modulate = SelectedColor };
-        _foregroundPanel.MinWidth = highlight.Width;
-        _foregroundPanel.Visible = false;
-        LayoutContainer.SetGrowHorizontal(_foregroundPanel, LayoutContainer.GrowDirection.Both);
+        AddSpeedLabel();
 
         Modulate = Color.White.WithAlpha(IdleOpacity);
         OnMouseEntered += _ => Modulate = Color.White;
         OnMouseExited += _ => Modulate = Color.White.WithAlpha(IdleOpacity);
         OnReleased += _ => SpeedSelected?.Invoke(Value);
-    }
-
-    /// <summary>
-    /// Highlights the given speed on the scale, or hides the highlight when the value is null.
-    /// </summary>
-    public void SetHighlightedSpeed(float? speed)
-    {
-        if (speed is not { } highlightedSpeed)
-        {
-            _foregroundPanel.Visible = false;
-            return;
-        }
-
-        var ratio = (highlightedSpeed - MinValue) / (MaxValue - MinValue);
-        var offset = _grabber.MinWidth * (0.5f - ratio);
-        LayoutContainer.SetAnchorLeft(_foregroundPanel, ratio);
-        LayoutContainer.SetAnchorRight(_foregroundPanel, ratio);
-        LayoutContainer.SetMarginLeft(_foregroundPanel, offset);
-        LayoutContainer.SetMarginRight(_foregroundPanel, offset);
-        _foregroundPanel.Visible = true;
     }
 
     /// <summary>
@@ -84,6 +58,22 @@ public sealed partial class StationAiEyeSpeedSlider : Slider
         var inset = pointerWidth / 2 * (_scaleWidth - width) / (_scaleWidth - pointerWidth);
         LayoutContainer.SetMarginLeft(_backgroundPanel, inset);
         LayoutContainer.SetMarginRight(_backgroundPanel, -inset);
+    }
+
+    private void AddSpeedLabel()
+    {
+        var label = new Label
+        {
+            Text = Value.ToString("0"),
+            FontOverride = _resourceCache.GetFont("/Fonts/RobotoMono/RobotoMono-Regular.ttf", 10),
+            FontColorOverride = SelectedColor,
+        };
+
+        // Let the number follow the pointer without changing its width or the slider's hit area.
+        _grabber.AddChild(new LayoutContainer { InheritChildMeasure = false, Children = { label } });
+        LayoutContainer.SetAnchorPreset(label, LayoutContainer.LayoutPreset.CenterBottom);
+        LayoutContainer.SetGrowHorizontal(label, LayoutContainer.GrowDirection.Both);
+        OnValueChanged += slider => label.Text = slider.Value.ToString("0");
     }
 
     protected override void MouseWheel(GUIMouseWheelEventArgs args)
