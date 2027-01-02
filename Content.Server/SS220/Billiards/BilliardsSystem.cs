@@ -108,7 +108,7 @@ public sealed partial class BilliardsSystem : EntitySystem
         if (TryComp<BilliardCueComponent>(args.Used, out var cue))
         {
             args.Handled = true;
-            TryShoot(ent, args.User, args.ClickLocation, (args.Used, cue));
+            HandleShot(ent, args.User, args.ClickLocation, (args.Used, cue));
             return;
         }
 
@@ -141,7 +141,7 @@ public sealed partial class BilliardsSystem : EntitySystem
             return;
 
         var spot = _transform.ToMapCoordinates(click);
-        if (_hands.IsHolding(user, rack.Owner) && OnFelt(table, spot) && _interaction.InRangeUnobstructed(user, click))
+        if (_hands.IsHolding(user, rack.Owner) && IsOnFelt(table, spot) && _interaction.InRangeUnobstructed(user, click))
             RackBalls(table, user, rack);
     }
 
@@ -151,7 +151,7 @@ public sealed partial class BilliardsSystem : EntitySystem
             return;
 
         var spot = _transform.ToMapCoordinates(click);
-        if (!OnFelt(table, spot, BallPlacementInset) || !_interaction.InRangeUnobstructed(user, click))
+        if (!IsOnFelt(table, spot, BallPlacementInset) || !_interaction.InRangeUnobstructed(user, click))
         {
             Notify(user, "ss220-billiards-place-on-felt");
             return;
@@ -188,7 +188,7 @@ public sealed partial class BilliardsSystem : EntitySystem
         if (HasComp<BilliardSectionComponent>(target))
         {
             args.Handled = true;
-            TryShoot(target, args.User, args.ClickLocation, ent);
+            HandleShot(target, args.User, args.ClickLocation, ent);
             return;
         }
 
@@ -202,12 +202,12 @@ public sealed partial class BilliardsSystem : EntitySystem
                 continue;
 
             args.Handled = true;
-            TryShoot(section, args.User, args.ClickLocation, ent);
+            HandleShot(section, args.User, args.ClickLocation, ent);
             return;
         }
     }
 
-    private void TryShoot(EntityUid section, EntityUid user, EntityCoordinates aim, Entity<BilliardCueComponent> cue)
+    private void HandleShot(EntityUid section, EntityUid user, EntityCoordinates aim, Entity<BilliardCueComponent> cue)
     {
         if (!_shotPower.HasTwoHandedGrip(user, cue.Owner))
         {
@@ -219,7 +219,7 @@ public sealed partial class BilliardsSystem : EntitySystem
             return;
 
         var target = _transform.ToMapCoordinates(aim);
-        if (!OnFelt(table, target))
+        if (!IsOnFelt(table, target))
             return;
 
         Entity<PhysicsComponent>? white = null;
@@ -276,11 +276,11 @@ public sealed partial class BilliardsSystem : EntitySystem
         var centre = new EntityCoordinates(table, TableCentre);
         var balls = _lookup.GetEntitiesInRange<BilliardBallComponent>(centre, FeltSearchRadius, LookupFlags.Dynamic);
         balls.RemoveWhere(ball => TerminatingOrDeleted(ball) || Transform(ball).ParentUid != grid ||
-                                  !OnFelt(table, _transform.GetMapCoordinates(ball)));
+                                  !IsOnFelt(table, _transform.GetMapCoordinates(ball)));
         return balls;
     }
 
-    private bool OnFelt(EntityUid table, MapCoordinates position, float inset = 0f)
+    private bool IsOnFelt(EntityUid table, MapCoordinates position, float inset = 0f)
     {
         if (position.MapId != Transform(table).MapID)
             return false;

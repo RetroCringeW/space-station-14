@@ -140,7 +140,7 @@ public sealed partial class BilliardsSystem
         for (var i = 0; i < slots.Length; i++)
         {
             var position = _transform.ToMapCoordinates(new EntityCoordinates(table, TableCentre + slots[i].Offset));
-            if (!OnFelt(table, position, BallPlacementInset))
+            if (!IsOnFelt(table, position, BallPlacementInset))
                 return false;
 
             foreach (var other in _lookup.GetEntitiesInRange<BilliardBallComponent>(position, BallDiameter, LookupFlags.Dynamic))
