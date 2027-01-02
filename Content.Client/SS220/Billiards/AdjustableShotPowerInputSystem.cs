@@ -1,8 +1,8 @@
 // © SS220, An EULA/CLA with a hosting restriction, full text: https://raw.githubusercontent.com/SerbiaStrong-220/space-station-14/master/CLA.txt
 
 using Content.Client.Items;
-using Content.Client.Viewport;
 using Content.Shared.SS220.Billiards;
+using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
 
@@ -10,6 +10,7 @@ namespace Content.Client.SS220.Billiards;
 
 public sealed partial class AdjustableShotPowerInputSystem : EntitySystem
 {
+    [Dependency] private IEyeManager _eye = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private AdjustableShotPowerSystem _shotPower = default!;
 
@@ -25,7 +26,7 @@ public sealed partial class AdjustableShotPowerInputSystem : EntitySystem
 
     private void OnViewportWheel(GUIMouseWheelEventArgs args)
     {
-        if (args.Handled || args.SourceControl is not ScalingViewport || args.Delta.Y == 0f)
+        if (args.Handled || !ReferenceEquals(args.SourceControl, _eye.MainViewport) || args.Delta.Y == 0f)
             return;
 
         if (_player.LocalEntity is not { } user || !_shotPower.TryGetActivePowerItem(user, out var item))
