@@ -215,7 +215,7 @@ public sealed partial class BilliardsSystem : EntitySystem
             return;
         }
 
-        if (!TryGetTableForInteraction(section, user, out var table))
+        if (!TryGetTableForInteraction(section, user, out var table) || Transform(table).GridUid is not { } grid)
             return;
 
         var target = _transform.ToMapCoordinates(aim);
@@ -223,9 +223,9 @@ public sealed partial class BilliardsSystem : EntitySystem
             return;
 
         Entity<PhysicsComponent>? white = null;
-        foreach (var ball in GetFeltBalls(table))
+        foreach (var ball in GetFeltBalls(table, grid))
         {
-            if (!TryComp<PhysicsComponent>(ball, out var body))
+            if (Transform(ball).ParentUid != grid || !TryComp<PhysicsComponent>(ball, out var body))
                 continue;
 
             if (body.LinearVelocity.LengthSquared() > RestSpeed * RestSpeed)
@@ -267,17 +267,16 @@ public sealed partial class BilliardsSystem : EntitySystem
         _physics.ApplyLinearImpulse(cueBall, Vector2.Normalize(delta) * cueBall.Comp.Mass * speed, body: cueBall.Comp);
     }
 
-    // Match both the grid and the rotated footprint, excluding balls in hands or in the return tray.
-    private HashSet<Entity<BilliardBallComponent>> GetFeltBalls(EntityUid table)
+    // Match the grid and rotated footprint, excluding balls in hands or in the return tray.
+    private IEnumerable<Entity<BilliardBallComponent>> GetFeltBalls(EntityUid table, EntityUid grid)
     {
-        if (Transform(table).GridUid is not { } grid)
-            return [];
-
         var centre = new EntityCoordinates(table, TableCentre);
-        var balls = _lookup.GetEntitiesInRange<BilliardBallComponent>(centre, FeltSearchRadius, LookupFlags.Dynamic);
-        balls.RemoveWhere(ball => TerminatingOrDeleted(ball) || Transform(ball).ParentUid != grid ||
-                                  !IsOnFelt(table, _transform.GetMapCoordinates(ball)));
-        return balls;
+        foreach (var ball in _lookup.GetEntitiesInRange<BilliardBallComponent>(centre, FeltSearchRadius, LookupFlags.Dynamic))
+        {
+            if (!TerminatingOrDeleted(ball) && Transform(ball).GridUid == grid && !_containers.IsEntityInContainer(ball) &&
+                IsOnFelt(table, _transform.GetMapCoordinates(ball)))
+                yield return ball;
+        }
     }
 
     private bool IsOnFelt(EntityUid table, MapCoordinates position, float inset = 0f)

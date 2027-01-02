@@ -22,10 +22,10 @@ public sealed partial class BilliardsSystem
             return;
         }
 
-        if (!TryCollectRackBalls(table, user, tray, slots.Length, out var balls, out var ballsByNumber))
+        if (!TryCollectRackBalls(table, grid, user, tray, slots.Length, out var ballsByNumber, out var attachedBallPositions))
             return;
 
-        if (!TryPlanRackPlacement(table, grid, slots, balls, ballsByNumber, out var placements))
+        if (!TryPlanRackPlacement(table, grid, slots, ballsByNumber, attachedBallPositions, out var placements))
         {
             Notify(user, "ss220-billiards-rack-blocked");
             return;
@@ -73,15 +73,25 @@ public sealed partial class BilliardsSystem
 
     private bool TryCollectRackBalls(
         EntityUid table,
+        EntityUid grid,
         EntityUid user,
         BaseContainer tray,
         int ballCount,
-        out HashSet<Entity<BilliardBallComponent>> balls,
-        out Dictionary<int, EntityUid> ballsByNumber)
+        out Dictionary<int, EntityUid> ballsByNumber,
+        out List<Vector2> attachedBallPositions)
     {
         var objectBallCount = ballCount - 1;
-        balls = GetFeltBalls(table);
+        var balls = new List<Entity<BilliardBallComponent>>(ballCount);
         ballsByNumber = new Dictionary<int, EntityUid>(ballCount);
+        attachedBallPositions = [];
+        foreach (var ball in GetFeltBalls(table, grid))
+        {
+            if (Transform(ball).ParentUid == grid)
+                balls.Add(ball);
+            else
+                attachedBallPositions.Add(_transform.GetWorldPosition(ball));
+        }
+
         foreach (var ball in tray.ContainedEntities)
         {
             if (TryComp<BilliardBallComponent>(ball, out var component))
@@ -132,8 +142,8 @@ public sealed partial class BilliardsSystem
         EntityUid table,
         EntityUid grid,
         (int Number, Vector2 Offset)[] slots,
-        HashSet<Entity<BilliardBallComponent>> balls,
         Dictionary<int, EntityUid> ballsByNumber,
+        List<Vector2> attachedBallPositions,
         out (EntityUid Ball, EntityCoordinates Destination)[] placements)
     {
         placements = new (EntityUid, EntityCoordinates)[slots.Length];
@@ -143,13 +153,9 @@ public sealed partial class BilliardsSystem
             if (!IsOnFelt(table, position, BallPlacementInset))
                 return false;
 
-            foreach (var other in _lookup.GetEntitiesInRange<BilliardBallComponent>(position, BallDiameter, LookupFlags.Dynamic))
+            foreach (var attachedPosition in attachedBallPositions)
             {
-                if (balls.Contains(other) || _containers.IsEntityInContainer(other.Owner) ||
-                    Transform(other).GridUid != grid)
-                    continue;
-
-                if (Vector2.DistanceSquared(_transform.GetWorldPosition(other.Owner), position.Position) < BallDiameter * BallDiameter)
+                if (Vector2.DistanceSquared(attachedPosition, position.Position) < BallDiameter * BallDiameter)
                     return false;
             }
 
