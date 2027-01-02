@@ -60,15 +60,15 @@ public sealed partial class AdjustableShotPowerSystem : EntitySystem
         return false;
     }
 
-    public static int GetPercent(AdjustableShotPowerComponent power)
+    public static float GetPowerFraction(AdjustableShotPowerComponent power)
     {
-        return Math.Clamp(power.Level, 1, AdjustableShotPowerComponent.LevelCount) * 100 /
-               AdjustableShotPowerComponent.LevelCount;
+        var level = Math.Clamp(power.Level, 1, AdjustableShotPowerComponent.LevelCount);
+        return level / (float) AdjustableShotPowerComponent.LevelCount;
     }
 
     public float GetMultiplier(EntityUid item)
     {
-        return TryComp<AdjustableShotPowerComponent>(item, out var power) ? GetPercent(power) / 100f : 1f;
+        return TryComp<AdjustableShotPowerComponent>(item, out var power) ? GetPowerFraction(power) : 1f;
     }
 }
 

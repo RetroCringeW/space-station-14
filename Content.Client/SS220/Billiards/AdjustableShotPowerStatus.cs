@@ -19,7 +19,8 @@ public sealed class AdjustableShotPowerStatus : PollingItemStatusControl<int>
         AddChild(_label);
     }
 
-    protected override int PollData() => AdjustableShotPowerSystem.GetPercent(_power);
+    protected override int PollData() =>
+        (int) MathF.Round(AdjustableShotPowerSystem.GetPowerFraction(_power) * 100f);
 
     protected override void Update(in int percent)
     {
