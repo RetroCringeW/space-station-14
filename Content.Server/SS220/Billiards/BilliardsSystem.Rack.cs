@@ -1,6 +1,7 @@
 // © SS220, An EULA/CLA with a hosting restriction, full text: https://raw.githubusercontent.com/SerbiaStrong-220/space-station-14/master/CLA.txt
 
 using System.Numerics;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Utility;
@@ -9,6 +10,31 @@ namespace Content.Server.SS220.Billiards;
 
 public sealed partial class BilliardsSystem
 {
+    private void RackBalls(EntityUid table, EntityUid user, Entity<BilliardRackComponent> rack)
+    {
+        if (Transform(table).GridUid is not { } grid || !_containers.TryGetContainer(table, ReturnId, out var tray))
+            return;
+
+        if (!TryBuildRackSlots(rack.Comp, out var slots))
+        {
+            Log.Error($"Invalid billiard rack layout on {ToPrettyString(rack.Owner)}.");
+            Notify(user, "ss220-billiards-rack-blocked");
+            return;
+        }
+
+        if (!TryCollectRackBalls(table, user, tray, slots.Length, out var balls, out var ballsByNumber))
+            return;
+
+        if (!TryPlanRackPlacement(table, grid, slots, balls, ballsByNumber, out var placements))
+        {
+            Notify(user, "ss220-billiards-rack-blocked");
+            return;
+        }
+
+        ApplyRackPlacement(tray, placements);
+        Notify(user, "ss220-billiards-rack-ready");
+    }
+
     private static bool TryBuildRackSlots(BilliardRackComponent rack, out (int Number, Vector2 Offset)[] slots)
     {
         slots = [];
@@ -45,108 +71,110 @@ public sealed partial class BilliardsSystem
         return true;
     }
 
-    private void RackBalls(EntityUid table, EntityUid user, Entity<BilliardRackComponent> rack)
+    private bool TryCollectRackBalls(
+        EntityUid table,
+        EntityUid user,
+        BaseContainer tray,
+        int ballCount,
+        out HashSet<Entity<BilliardBallComponent>> balls,
+        out Dictionary<int, EntityUid> ballsByNumber)
     {
-        if (Transform(table).GridUid is not { } grid || !_containers.TryGetContainer(table, ReturnId, out var tray))
-            return;
-
-        if (!TryBuildRackSlots(rack.Comp, out var slots))
-        {
-            Log.Error($"Invalid billiard rack layout on {ToPrettyString(rack.Owner)}.");
-            Notify(user, "ss220-billiards-rack-blocked");
-            return;
-        }
-
-        var objectBallCount = slots.Length - 1;
-        var balls = GetFeltBalls(table);
+        var objectBallCount = ballCount - 1;
+        balls = GetFeltBalls(table);
+        ballsByNumber = new Dictionary<int, EntityUid>(ballCount);
         foreach (var ball in tray.ContainedEntities)
         {
             if (TryComp<BilliardBallComponent>(ball, out var component))
                 balls.Add((ball, component));
         }
 
-        if (balls.Count != slots.Length)
+        if (balls.Count != ballCount)
         {
             Notify(user, "ss220-billiards-rack-count", ("maxNumber", objectBallCount));
-            return;
+            return false;
         }
 
-        var numberedBalls = new Dictionary<int, EntityUid>(slots.Length);
         foreach (var ball in balls)
         {
             if (TerminatingOrDeleted(ball) || !TryComp<PhysicsComponent>(ball, out var body) || Transform(ball).Anchored)
             {
                 Notify(user, "ss220-billiards-rack-blocked");
-                return;
+                return false;
             }
 
             var inTray = tray.Contains(ball);
             if (!inTray && body.LinearVelocity.LengthSquared() > RestSpeed * RestSpeed)
             {
                 Notify(user, "ss220-billiards-wait");
-                return;
+                return false;
             }
 
             if (inTray && !_containers.CanRemove(ball, tray))
             {
                 Notify(user, "ss220-billiards-rack-blocked");
-                return;
+                return false;
             }
 
             var number = ball.Comp.Number;
-            if (number < 0 || number > objectBallCount || !numberedBalls.TryAdd(number, ball.Owner))
+            if (number < 0 || number > objectBallCount || !ballsByNumber.TryAdd(number, ball.Owner))
             {
                 Notify(user, "ss220-billiards-rack-count", ("maxNumber", objectBallCount));
-                return;
+                return false;
             }
         }
 
         // The range and uniqueness checks guarantee one of each configured ball and one cue ball.
-        DebugTools.Assert(numberedBalls.Count == slots.Length);
+        DebugTools.Assert(ballsByNumber.Count == ballCount);
+        return true;
+    }
 
-        // Validate the whole operation before removing any ball from the tray.
-        var destinations = new EntityCoordinates[slots.Length];
+    private bool TryPlanRackPlacement(
+        EntityUid table,
+        EntityUid grid,
+        (int Number, Vector2 Offset)[] slots,
+        HashSet<Entity<BilliardBallComponent>> balls,
+        Dictionary<int, EntityUid> ballsByNumber,
+        out (EntityUid Ball, EntityCoordinates Destination)[] placements)
+    {
+        placements = new (EntityUid, EntityCoordinates)[slots.Length];
         for (var i = 0; i < slots.Length; i++)
         {
             var position = _transform.ToMapCoordinates(new EntityCoordinates(table, TableCentre + slots[i].Offset));
             if (!OnFelt(table, position, BallPlacementInset))
-            {
-                Notify(user, "ss220-billiards-rack-blocked");
-                return;
-            }
+                return false;
 
             foreach (var other in _lookup.GetEntitiesInRange<BilliardBallComponent>(position, BallDiameter, LookupFlags.Dynamic))
             {
                 if (balls.Contains(other) || _containers.IsEntityInContainer(other.Owner) ||
                     Transform(other).GridUid != grid)
                     continue;
+
                 if (Vector2.DistanceSquared(_transform.GetWorldPosition(other.Owner), position.Position) < BallDiameter * BallDiameter)
-                {
-                    Notify(user, "ss220-billiards-rack-blocked");
-                    return;
-                }
+                    return false;
             }
 
-            destinations[i] = _transform.ToCoordinates(grid, position);
+            placements[i] = (ballsByNumber[slots[i].Number], _transform.ToCoordinates(grid, position));
         }
 
-        for (var i = 0; i < slots.Length; i++)
+        return true;
+    }
+
+    private void ApplyRackPlacement(BaseContainer tray, (EntityUid Ball, EntityCoordinates Destination)[] placements)
+    {
+        foreach (var (ball, destination) in placements)
         {
-            var ball = numberedBalls[slots[i].Number];
             if (tray.Contains(ball))
             {
                 // CanRemove was checked for every ball above. Commit without a second
                 // cancellable attempt, so one veto cannot leave half the rack moved.
-                var removed = _containers.Remove(ball, tray, force: true, destination: destinations[i]);
+                var removed = _containers.Remove(ball, tray, force: true, destination: destination);
                 DebugTools.Assert(removed);
             }
             else
-                _transform.SetCoordinates(ball, destinations[i]);
+                _transform.SetCoordinates(ball, destination);
 
             _physics.SetLinearVelocity(ball, Vector2.Zero);
             _physics.SetAngularVelocity(ball, 0f);
         }
-
-        Notify(user, "ss220-billiards-rack-ready");
     }
 }
