@@ -1,7 +1,7 @@
 ss220-billiards-shot-power = Сила удара: { $percent } %
 ss220-billiards-tray-empty = В лотке нет шаров.
 ss220-billiards-incomplete = Стол не собран. Осмотрите секцию с лотком и закрепите недостающие части.
-ss220-billiards-place-on-felt = Выберите свободное место на сукне подальше от бортов.
+ss220-billiards-place-on-felt = Выберите место на сукне подальше от бортов.
 ss220-billiards-wait = Дождитесь, пока шары остановятся.
 ss220-billiards-one-cue-ball = На этом столе должен быть ровно один белый биток.
 ss220-billiards-need-two-hands = Для удара возьмите кий в обе руки.

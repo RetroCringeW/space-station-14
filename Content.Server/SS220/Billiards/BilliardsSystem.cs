@@ -46,6 +46,7 @@ public sealed partial class BilliardsSystem : EntitySystem
         SubscribeLocalEvent<BilliardSectionComponent, StartCollideEvent>(OnPocket);
         SubscribeLocalEvent<BilliardSectionComponent, InteractUsingEvent>(OnUseSection);
         SubscribeLocalEvent<BilliardSectionComponent, InteractHandEvent>(OnTakeBall);
+        SubscribeLocalEvent<BilliardBallComponent, InteractUsingEvent>(OnPlaceBallOnBall);
         SubscribeLocalEvent<BilliardCueComponent, AfterInteractEvent>(OnAim);
         InitializeBilliardAudio();
     }
@@ -145,9 +146,18 @@ public sealed partial class BilliardsSystem : EntitySystem
             RackBalls(table, user, rack);
     }
 
+    private void OnPlaceBallOnBall(Entity<BilliardBallComponent> target, ref InteractUsingEvent args)
+    {
+        if (args.Handled || !HasComp<BilliardBallComponent>(args.Used) || !TryGetTargetSection(target, out var section))
+            return;
+
+        args.Handled = true;
+        PlaceBall(section, args.User, args.ClickLocation, args.Used);
+    }
+
     private void PlaceBall(EntityUid section, EntityUid user, EntityCoordinates click, EntityUid ball)
     {
-        if (!TryGetTableForInteraction(section, user, out var table))
+        if (!TryGetTableForInteraction(section, user, out var table) || Transform(table).GridUid is not { } grid)
             return;
 
         var spot = _transform.ToMapCoordinates(click);
@@ -157,23 +167,11 @@ public sealed partial class BilliardsSystem : EntitySystem
             return;
         }
 
-        // Never drop a second ball inside an existing ball, even if the latter is asleep.
-        foreach (var other in _lookup.GetEntitiesInRange<BilliardBallComponent>(spot, BallDiameter, LookupFlags.Dynamic))
-        {
-            if (Transform(other).ParentUid == Transform(table).GridUid &&
-                Vector2.DistanceSquared(_transform.GetWorldPosition(other), spot.Position) <= BallDiameter * BallDiameter)
-            {
-                Notify(user, "ss220-billiards-place-on-felt");
-                return;
-            }
-        }
-
         if (!_hands.TryDrop(user, ball, click))
             return;
 
         // A normal item drop is clamped to the player's feet/reach. Placement on this
         // table instead uses the already validated felt position on the actual grid.
-        var grid = Transform(table).GridUid!.Value;
         _transform.SetCoordinates(ball, _transform.ToCoordinates(grid, spot));
         _physics.SetLinearVelocity(ball, Vector2.Zero);
         _physics.SetAngularVelocity(ball, 0f);
@@ -181,30 +179,34 @@ public sealed partial class BilliardsSystem : EntitySystem
 
     private void OnAim(Entity<BilliardCueComponent> ent, ref AfterInteractEvent args)
     {
-        if (args.Handled || args.Target is not { } target)
+        if (args.Handled || args.Target is not { } target || !TryGetTargetSection(target, out var section))
             return;
 
-        // The crosshair can land on an object ball instead of the turf beneath it.
+        args.Handled = true;
+        HandleShot(section, args.User, args.ClickLocation, ent);
+    }
+
+    // A ball's sprite can receive a click instead of the section beneath it.
+    private bool TryGetTargetSection(EntityUid target, out EntityUid section)
+    {
+        section = target;
         if (HasComp<BilliardSectionComponent>(target))
-        {
-            args.Handled = true;
-            HandleShot(target, args.User, args.ClickLocation, ent);
-            return;
-        }
+            return true;
 
         if (!HasComp<BilliardBallComponent>(target) || _containers.IsEntityInContainer(target) ||
             Transform(target).GridUid is not { } grid || !TryComp<MapGridComponent>(grid, out var gridComp))
-            return;
+            return false;
 
-        foreach (var section in _map.GetAnchoredEntities((grid, gridComp), Transform(target).Coordinates))
+        foreach (var candidate in _map.GetAnchoredEntities((grid, gridComp), Transform(target).Coordinates))
         {
-            if (!HasComp<BilliardSectionComponent>(section))
+            if (!HasComp<BilliardSectionComponent>(candidate))
                 continue;
 
-            args.Handled = true;
-            HandleShot(section, args.User, args.ClickLocation, ent);
-            return;
+            section = candidate;
+            return true;
         }
+
+        return false;
     }
 
     private void HandleShot(EntityUid section, EntityUid user, EntityCoordinates aim, Entity<BilliardCueComponent> cue)
@@ -285,7 +287,12 @@ public sealed partial class BilliardsSystem : EntitySystem
             return false;
 
         var offset = _transform.ToCoordinates(table, position).Position - TableCentre;
-        return MathF.Abs(offset.X) < 1f - inset && MathF.Abs(offset.Y) < 1.5f - inset;
+        return IsWithinFeltBounds(offset, inset);
+    }
+
+    private static bool IsWithinFeltBounds(Vector2 offsetFromCentre, float inset)
+    {
+        return MathF.Abs(offsetFromCentre.X) < 1f - inset && MathF.Abs(offsetFromCentre.Y) < 1.5f - inset;
     }
 
     private void Notify(EntityUid user, string message, params (string, object)[] args)

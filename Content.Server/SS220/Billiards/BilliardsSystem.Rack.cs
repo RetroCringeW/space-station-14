@@ -149,17 +149,18 @@ public sealed partial class BilliardsSystem
         placements = new (EntityUid, EntityCoordinates)[slots.Length];
         for (var i = 0; i < slots.Length; i++)
         {
-            var position = _transform.ToMapCoordinates(new EntityCoordinates(table, TableCentre + slots[i].Offset));
-            if (!IsOnFelt(table, position, BallPlacementInset))
+            var (number, offset) = slots[i];
+            if (!IsWithinFeltBounds(offset, BallPlacementInset))
                 return false;
 
+            var position = _transform.ToMapCoordinates(new EntityCoordinates(table, TableCentre + offset));
             foreach (var attachedPosition in attachedBallPositions)
             {
                 if (Vector2.DistanceSquared(attachedPosition, position.Position) < BallDiameter * BallDiameter)
                     return false;
             }
 
-            placements[i] = (ballsByNumber[slots[i].Number], _transform.ToCoordinates(grid, position));
+            placements[i] = (ballsByNumber[number], _transform.ToCoordinates(grid, position));
         }
 
         return true;
