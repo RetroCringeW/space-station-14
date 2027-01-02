@@ -21,6 +21,7 @@ public sealed partial class StationAiEyeSpeedSlider : Slider
     private readonly float _scaleWidth;
 
     public event Action<float>? SpeedSelected;
+    public event Action<int>? SpeedStepRequested;
 
     public StationAiEyeSpeedSlider()
     {
@@ -82,9 +83,6 @@ public sealed partial class StationAiEyeSpeedSlider : Slider
         if (Grabbed || args.Delta.Y == 0)
             return;
 
-        var previous = Value;
-        Value += Math.Sign(args.Delta.Y);
-        if (previous != Value)
-            SpeedSelected?.Invoke(Value);
+        SpeedStepRequested?.Invoke(Math.Sign(args.Delta.Y));
     }
 }

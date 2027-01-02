@@ -80,6 +80,7 @@ public sealed partial class StationAiEyeSpeedUIController : UIController
             _hud = new StationAiEyeSpeedHud();
             _hud.Configure(settings, defaults.BaseSprintSpeed);
             _hud.SpeedSelected += OnSpeedSelected;
+            _hud.SpeedStepRequested += OnSpeedStepRequested;
             _viewport.AddChild(_hud);
         }
 
@@ -96,12 +97,12 @@ public sealed partial class StationAiEyeSpeedUIController : UIController
 
     private void OnSpeedSelected(float speed)
     {
-        if (_eye is not { } eye ||
-            !_movementQuery.TryComp(eye, out var movement) ||
-            movement.BaseSprintSpeed == speed)
-            return;
-
         EntityManager.RaisePredictiveEvent(new SetStationAiEyeSpeedEvent(speed));
+    }
+
+    private void OnSpeedStepRequested(int direction)
+    {
+        EntityManager.RaisePredictiveEvent(new StepStationAiEyeSpeedEvent(direction));
     }
 
     private void RemoveHud()
@@ -110,6 +111,7 @@ public sealed partial class StationAiEyeSpeedUIController : UIController
             return;
 
         _hud.SpeedSelected -= OnSpeedSelected;
+        _hud.SpeedStepRequested -= OnSpeedStepRequested;
         _hud.Orphan();
         _hud = null;
         _eye = null;

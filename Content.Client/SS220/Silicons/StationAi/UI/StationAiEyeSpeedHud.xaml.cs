@@ -14,12 +14,14 @@ public sealed partial class StationAiEyeSpeedHud : LayoutContainer
     public Color PresetColor { get; set; }
 
     public event Action<float>? SpeedSelected;
+    public event Action<int>? SpeedStepRequested;
 
     public StationAiEyeSpeedHud()
     {
         RobustXamlLoader.Load(this);
         SetAnchorPreset(this, LayoutPreset.Wide);
         SpeedSlider.SpeedSelected += speed => SpeedSelected?.Invoke(speed);
+        SpeedSlider.SpeedStepRequested += direction => SpeedStepRequested?.Invoke(direction);
     }
 
     /// <summary>

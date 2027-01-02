@@ -14,6 +14,12 @@ public sealed class SetStationAiEyeSpeedEvent(float speed) : EntityEventArgs
     public float Speed { get; } = speed;
 }
 
+[Serializable, NetSerializable]
+public sealed class StepStationAiEyeSpeedEvent(int direction) : EntityEventArgs
+{
+    public int Direction { get; } = direction;
+}
+
 public sealed partial class StationAiEyeSpeedSystem : EntitySystem
 {
     [Dependency] private ActionBlockerSystem _blocker = default!;
@@ -25,21 +31,30 @@ public sealed partial class StationAiEyeSpeedSystem : EntitySystem
         base.Initialize();
 
         SubscribeAllEvent<SetStationAiEyeSpeedEvent>(OnSetSpeed);
+        SubscribeAllEvent<StepStationAiEyeSpeedEvent>(OnStepSpeed);
         SubscribeLocalEvent<StationAiEyeSpeedComponent, StationAiEyeAttachedEvent>(OnEyeAttached);
     }
 
     private void OnSetSpeed(SetStationAiEyeSpeedEvent message, EntitySessionEventArgs args)
     {
-        if (args.SenderSession.AttachedEntity is { } ai &&
-            _blocker.CanComplexInteract(ai) &&
-            TryComp<StationAiEyeSpeedComponent>(ai, out var component))
-            SetSpeed((ai, component), message.Speed);
+        if (TryGetControlledEye(args, out var ai, out var eye))
+            SetSpeed(ai, eye, message.Speed);
     }
 
-    private void SetSpeed(Entity<StationAiEyeSpeedComponent> ai, float speed)
+    private void OnStepSpeed(StepStationAiEyeSpeedEvent message, EntitySessionEventArgs args)
     {
-        if (!float.IsFinite(speed) || speed < ai.Comp.MinSpeed || speed > ai.Comp.MaxSpeed ||
-            !TryGetEyeMovement(ai, out var eye))
+        if (message.Direction is not (-1 or 1) || !TryGetControlledEye(args, out var ai, out var eye))
+            return;
+
+        var current = eye.Comp.BaseSprintSpeed;
+        var speed = Math.Clamp(current + message.Direction, ai.Comp.MinSpeed, ai.Comp.MaxSpeed);
+        if (speed != current)
+            SetSpeed(ai, eye, speed);
+    }
+
+    private void SetSpeed(Entity<StationAiEyeSpeedComponent> ai, Entity<MovementSpeedModifierComponent> eye, float speed)
+    {
+        if (!float.IsFinite(speed) || speed < ai.Comp.MinSpeed || speed > ai.Comp.MaxSpeed)
             return;
 
         speed = Math.Clamp(MathF.Round(speed), ai.Comp.MinSpeed, ai.Comp.MaxSpeed);
@@ -53,8 +68,24 @@ public sealed partial class StationAiEyeSpeedSystem : EntitySystem
 
     private void OnEyeAttached(Entity<StationAiEyeSpeedComponent> ent, ref StationAiEyeAttachedEvent args)
     {
-        if (ent.Comp.Speed is { } speed)
-            SetSpeed(ent, speed);
+        if (ent.Comp.Speed is { } speed && TryGetEyeMovement(ent, out var eye))
+            SetSpeed(ent, eye, speed);
+    }
+
+    private bool TryGetControlledEye(EntitySessionEventArgs args,
+        out Entity<StationAiEyeSpeedComponent> ai,
+        out Entity<MovementSpeedModifierComponent> eye)
+    {
+        ai = default;
+        eye = default;
+        if (args.SenderSession.AttachedEntity is not { } brain ||
+            !_blocker.CanComplexInteract(brain) ||
+            !TryComp<StationAiEyeSpeedComponent>(brain, out var settings) ||
+            !TryGetEyeMovement(brain, out eye))
+            return false;
+
+        ai = (brain, settings);
+        return true;
     }
 
     private bool TryGetEyeMovement(EntityUid ai, out Entity<MovementSpeedModifierComponent> eye)
