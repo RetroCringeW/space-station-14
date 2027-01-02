@@ -4,7 +4,7 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared.SS220.Silicons.StationAi;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent]
 public sealed partial class StationAiEyeSpeedComponent : Component
 {
     /// <summary>
@@ -20,9 +20,9 @@ public sealed partial class StationAiEyeSpeedComponent : Component
     public float MaxSpeed;
 
     /// <summary>
-    /// The selected normal flight speed, stored on the AI brain across eye replacements.
+    /// The selected base flight speed the server restores when the AI gets a new eye.
     /// Null uses the eye prototype's speed.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public float? Speed;
 }

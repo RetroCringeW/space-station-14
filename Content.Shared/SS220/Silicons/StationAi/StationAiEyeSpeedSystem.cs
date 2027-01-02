@@ -4,6 +4,7 @@ using Content.Shared.ActionBlocker;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Silicons.StationAi;
+using Robust.Shared.Network;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.SS220.Silicons.StationAi;
@@ -22,6 +23,7 @@ public sealed class StepStationAiEyeSpeedEvent(int direction) : EntityEventArgs
 
 public sealed partial class StationAiEyeSpeedSystem : EntitySystem
 {
+    [Dependency] private INetManager _net = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private SharedStationAiSystem _stationAi = default!;
     [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
@@ -58,11 +60,9 @@ public sealed partial class StationAiEyeSpeedSystem : EntitySystem
             return;
 
         speed = Math.Clamp(MathF.Round(speed), ai.Comp.MinSpeed, ai.Comp.MaxSpeed);
-        if (ai.Comp.Speed != speed)
-        {
+        if (_net.IsServer)
             ai.Comp.Speed = speed;
-            Dirty(ai);
-        }
+
         ApplySpeed(eye, speed);
     }
 
