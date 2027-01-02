@@ -12,8 +12,8 @@
     sprite: SS220/Objects/Fun/Billiards/balls.rsi
     state: cue
     noRot: true
-    # Aligns one texture pixel per render pixel at maximum native gameplay zoom.
-    scale: 0.2962963,0.2962963
+    # Keep the visible ball close to its 4-pixel collision diameter.
+    scale: 0.28,0.28
   - type: Physics
     fixedRotation: true
   # A sleeping ball must remain a collision partner when it is hit.
@@ -222,32 +222,16 @@
     ballGap: 0.004
     # Apex to base, left to right within each row.
     ballOrder: [
-      7,
-      8, 11,
-      12, 3, 10,
-      14, 6, 15, 4,
-      1, 13, 2, 9, 5]
+      1,
+      4, 12,
+      11, 8, 3,
+      14, 7, 15, 6,
+      13, 10, 9, 2, 5]
   - type: Item
     size: Small
   - type: Sprite
-    layers:
-    - sprite: Decals/Overlays/markups.rsi
-      state: square
-      color: "#A87647"
-      scale: 0.62,0.075
-      offset: 0,-0.24
-    - sprite: Decals/Overlays/markups.rsi
-      state: square
-      color: "#A87647"
-      scale: 0.075,0.62
-      offset: -0.15,0.028
-      rotation: -30
-    - sprite: Decals/Overlays/markups.rsi
-      state: square
-      color: "#A87647"
-      scale: 0.075,0.62
-      offset: 0.15,0.028
-      rotation: 30
+    sprite: SS220/Objects/Fun/Billiards/rack.rsi
+    state: icon
 
 - type: entity
   id: SS220BilliardCue
@@ -258,15 +242,12 @@
   - type: BilliardCue
     shotSpeed: 4.5
   - type: Wieldable
-    # This cue uses the ordinary inhand-left / inhand-right sprite in both grips.
-    wieldedInhandPrefix: null
   - type: AdjustableShotPower
     level: 4
     requiresWield: true
   - type: Item
     size: Normal
-    sprite: Objects/Misc/chopstick.rsi
+    sprite: SS220/Objects/Fun/Billiards/cue.rsi
   - type: Sprite
-    sprite: Objects/Misc/chopstick.rsi
+    sprite: SS220/Objects/Fun/Billiards/cue.rsi
     state: icon
-    scale: 1.35,1.35
