@@ -7,9 +7,15 @@ namespace Content.Shared.SS220.Silicons.StationAi;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class StationAiEyeSpeedComponent : Component
 {
+    /// <summary>
+    /// Lowest base flight speed the station AI can select for its remote eye.
+    /// </summary>
     [DataField(required: true)]
     public float MinSpeed;
 
+    /// <summary>
+    /// Highest base flight speed the station AI can select for its remote eye.
+    /// </summary>
     [DataField(required: true)]
     public float MaxSpeed;
 
