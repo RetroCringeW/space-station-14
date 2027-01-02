@@ -9,9 +9,11 @@
   - type: Item
     size: Tiny
   - type: Sprite
-    sprite: Objects/Fun/Tabletop/generic_pieces.rsi
-    state: white
-    scale: 0.23,0.23
+    sprite: SS220/Objects/Fun/Billiards/balls.rsi
+    state: cue
+    noRot: true
+    # Aligns one texture pixel per render pixel at maximum native gameplay zoom.
+    scale: 0.2962963,0.2962963
   - type: Physics
     fixedRotation: true
   # A sleeping ball must remain a collision partner when it is hit.
@@ -37,72 +39,194 @@
   id: SS220BilliardCueBall
   parent: SS220BilliardBallBase
   name: cue ball
-  description: Place the white ball on the felt, then aim the cue at a point on the table.
+  description: Place the white cue ball on the felt, then aim the cue at a point on the table.
   components:
   - type: BilliardBall
-    cueBall: true
-
-- type: entity
-  id: SS220BilliardRedBall
-  parent: SS220BilliardBallBase
-  name: red billiard ball
-  description: A red object ball.
-  components:
-  - type: Sprite
-    color: "#F85B55"
+    number: 0
 
 - type: entity
   id: SS220BilliardYellowBall
   parent: SS220BilliardBallBase
-  name: yellow billiard ball
-  description: A yellow object ball.
+  name: yellow billiard ball (1)
+  description: Solid billiard ball number 1.
   components:
+  - type: BilliardBall
+    number: 1
   - type: Sprite
-    color: "#F6CA47"
+    state: ball-1
 
 - type: entity
   id: SS220BilliardBlueBall
   parent: SS220BilliardBallBase
-  name: blue billiard ball
-  description: A blue object ball.
+  name: blue billiard ball (2)
+  description: Solid billiard ball number 2.
   components:
+  - type: BilliardBall
+    number: 2
   - type: Sprite
-    color: "#4C8FF6"
+    state: ball-2
 
 - type: entity
-  id: SS220BilliardGreenBall
+  id: SS220BilliardRedBall
   parent: SS220BilliardBallBase
-  name: green billiard ball
-  description: A green object ball.
+  name: red billiard ball (3)
+  description: Solid billiard ball number 3.
   components:
+  - type: BilliardBall
+    number: 3
   - type: Sprite
-    color: "#54BC5E"
+    state: ball-3
 
 - type: entity
   id: SS220BilliardPurpleBall
   parent: SS220BilliardBallBase
-  name: purple billiard ball
-  description: A purple object ball.
+  name: purple billiard ball (4)
+  description: Solid billiard ball number 4.
   components:
+  - type: BilliardBall
+    number: 4
   - type: Sprite
-    color: "#AC73DE"
+    state: ball-4
 
 - type: entity
   id: SS220BilliardOrangeBall
   parent: SS220BilliardBallBase
-  name: orange billiard ball
-  description: An orange object ball.
+  name: orange billiard ball (5)
+  description: Solid billiard ball number 5.
   components:
+  - type: BilliardBall
+    number: 5
   - type: Sprite
-    color: "#F69C47"
+    state: ball-5
+
+- type: entity
+  id: SS220BilliardGreenBall
+  parent: SS220BilliardBallBase
+  name: green billiard ball (6)
+  description: Solid billiard ball number 6.
+  components:
+  - type: BilliardBall
+    number: 6
+  - type: Sprite
+    state: ball-6
+
+- type: entity
+  id: SS220BilliardMaroonBall
+  parent: SS220BilliardBallBase
+  name: maroon billiard ball (7)
+  description: Solid billiard ball number 7.
+  components:
+  - type: BilliardBall
+    number: 7
+  - type: Sprite
+    state: ball-7
+
+- type: entity
+  id: SS220BilliardBlackBall
+  parent: SS220BilliardBallBase
+  name: black billiard ball (8)
+  description: Black billiard ball number 8.
+  components:
+  - type: BilliardBall
+    number: 8
+  - type: Sprite
+    state: ball-8
+
+- type: entity
+  id: SS220BilliardStripedYellowBall
+  parent: SS220BilliardBallBase
+  name: yellow striped billiard ball (9)
+  description: Striped billiard ball number 9.
+  components:
+  - type: BilliardBall
+    number: 9
+  - type: Sprite
+    state: ball-9
+
+- type: entity
+  id: SS220BilliardStripedBlueBall
+  parent: SS220BilliardBallBase
+  name: blue striped billiard ball (10)
+  description: Striped billiard ball number 10.
+  components:
+  - type: BilliardBall
+    number: 10
+  - type: Sprite
+    state: ball-10
+
+- type: entity
+  id: SS220BilliardStripedRedBall
+  parent: SS220BilliardBallBase
+  name: red striped billiard ball (11)
+  description: Striped billiard ball number 11.
+  components:
+  - type: BilliardBall
+    number: 11
+  - type: Sprite
+    state: ball-11
+
+- type: entity
+  id: SS220BilliardStripedPurpleBall
+  parent: SS220BilliardBallBase
+  name: purple striped billiard ball (12)
+  description: Striped billiard ball number 12.
+  components:
+  - type: BilliardBall
+    number: 12
+  - type: Sprite
+    state: ball-12
+
+- type: entity
+  id: SS220BilliardStripedOrangeBall
+  parent: SS220BilliardBallBase
+  name: orange striped billiard ball (13)
+  description: Striped billiard ball number 13.
+  components:
+  - type: BilliardBall
+    number: 13
+  - type: Sprite
+    state: ball-13
+
+- type: entity
+  id: SS220BilliardStripedGreenBall
+  parent: SS220BilliardBallBase
+  name: green striped billiard ball (14)
+  description: Striped billiard ball number 14.
+  components:
+  - type: BilliardBall
+    number: 14
+  - type: Sprite
+    state: ball-14
+
+- type: entity
+  id: SS220BilliardStripedMaroonBall
+  parent: SS220BilliardBallBase
+  name: maroon striped billiard ball (15)
+  description: Striped billiard ball number 15.
+  components:
+  - type: BilliardBall
+    number: 15
+  - type: Sprite
+    state: ball-15
 
 - type: entity
   id: SS220BilliardRack
   parent: BaseItem
   name: billiard rack
-  description: Use on the felt to arrange six coloured balls and a white cue ball from this table and its ball return.
+  description: Use on the felt to arrange balls numbered 1–15 and a white cue ball from this table and its ball return. Zoom in on the game world to read the numbers.
   components:
   - type: BilliardRack
+    rowCount: 5
+    cueBallY: -0.85
+    apexY: 0.6
+    ballGap: 0.004
+    # Apex to base, left to right within each row.
+    ballOrder: [
+      7,
+      8, 11,
+      12, 3, 10,
+      14, 6, 15, 4,
+      1, 13, 2, 9, 5]
   - type: Item
     size: Small
   - type: Sprite

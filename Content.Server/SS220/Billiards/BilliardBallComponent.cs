@@ -10,8 +10,11 @@ namespace Content.Server.SS220.Billiards;
 [RegisterComponent]
 public sealed partial class BilliardBallComponent : Component
 {
+    /// <summary>Zero identifies the cue ball; one through fifteen identify object balls.</summary>
     [DataField]
-    public bool CueBall;
+    public int Number = -1;
+
+    public bool CueBall => Number == 0;
 
     [DataField]
     public SoundSpecifier BallImpactSound = new SoundPathSpecifier("/Audio/Effects/glass_knock.ogg");

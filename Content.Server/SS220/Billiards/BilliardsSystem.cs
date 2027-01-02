@@ -33,8 +33,8 @@ public sealed partial class BilliardsSystem : EntitySystem
 
     private const string ReturnId = "billiard-return";
     private const string PocketId = "pocket";
-    private const int ObjectBallCount = 6;
     private const float BallDiameter = 0.125f;
+    private const float BallPlacementInset = 0.2f;
     private const float RestSpeed = 0.08f;
     // The master is the middle of the left side, not the centre of the footprint.
     private static readonly Vector2 TableCentre = new(0.5f, 0f);
@@ -111,8 +111,7 @@ public sealed partial class BilliardsSystem : EntitySystem
             return;
         }
 
-        var rack = HasComp<BilliardRackComponent>(args.Used);
-        if (!rack && !HasComp<BilliardBallComponent>(args.Used))
+        if (!TryComp<BilliardRackComponent>(args.Used, out var rack) && !HasComp<BilliardBallComponent>(args.Used))
             return;
 
         args.Handled = true;
@@ -123,16 +122,16 @@ public sealed partial class BilliardsSystem : EntitySystem
         }
 
         var spot = _transform.ToMapCoordinates(args.ClickLocation);
-        if (rack)
+        if (rack != null)
         {
             if (_hands.IsHolding(args.User, args.Used) && OnFelt(table, spot) &&
                 _interaction.InRangeUnobstructed(args.User, args.ClickLocation))
-                RackBalls(table, args.User);
+                RackBalls(table, args.User, (args.Used, rack));
 
             return;
         }
 
-        if (!OnFelt(table, spot, 0.2f) || !_interaction.InRangeUnobstructed(args.User, args.ClickLocation))
+        if (!OnFelt(table, spot, BallPlacementInset) || !_interaction.InRangeUnobstructed(args.User, args.ClickLocation))
         {
             Notify(args.User, "ss220-billiards-place-on-felt");
             return;
@@ -281,8 +280,8 @@ public sealed partial class BilliardsSystem : EntitySystem
         return MathF.Abs(offset.X) < 1f - inset && MathF.Abs(offset.Y) < 1.5f - inset;
     }
 
-    private void Notify(EntityUid user, string message)
+    private void Notify(EntityUid user, string message, params (string, object)[] args)
     {
-        _popup.PopupEntity(Loc.GetString(message), user, user);
+        _popup.PopupEntity(Loc.GetString(message, args), user, user);
     }
 }

@@ -36,7 +36,7 @@
   id: SS220BilliardTestKit
   parent: CrateGenericSteel
   name: billiard table test kit
-  description: Six packed sections, a wrench, a cue, a rack and seven balls for a 2 by 3 table.
+  description: Six packed sections, a wrench, a cue, a rack and sixteen balls for a 2 by 3 table.
   components:
   - type: EntityTableContainerFill
     containers:
@@ -49,10 +49,19 @@
         - id: Wrench
         - id: SS220BilliardCue
         - id: SS220BilliardCueBall
-        - id: SS220BilliardRedBall
         - id: SS220BilliardYellowBall
         - id: SS220BilliardBlueBall
-        - id: SS220BilliardGreenBall
+        - id: SS220BilliardRedBall
         - id: SS220BilliardPurpleBall
         - id: SS220BilliardOrangeBall
+        - id: SS220BilliardGreenBall
+        - id: SS220BilliardMaroonBall
+        - id: SS220BilliardBlackBall
+        - id: SS220BilliardStripedYellowBall
+        - id: SS220BilliardStripedBlueBall
+        - id: SS220BilliardStripedRedBall
+        - id: SS220BilliardStripedPurpleBall
+        - id: SS220BilliardStripedOrangeBall
+        - id: SS220BilliardStripedGreenBall
+        - id: SS220BilliardStripedMaroonBall
         - id: SS220BilliardRack
