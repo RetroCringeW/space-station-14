@@ -8,10 +8,10 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared.SS220.Billiards;
 
-public sealed class AdjustableShotPowerSystem : EntitySystem
+public sealed partial class AdjustableShotPowerSystem : EntitySystem
 {
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly ActionBlockerSystem _blocker = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private ActionBlockerSystem _blocker = default!;
 
     public override void Initialize()
     {

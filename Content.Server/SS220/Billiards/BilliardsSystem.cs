@@ -36,6 +36,7 @@ public sealed partial class BilliardsSystem : EntitySystem
     private const float BallDiameter = 0.125f;
     private const float BallPlacementInset = 0.2f;
     private const float RestSpeed = 0.08f;
+    private const float FeltSearchRadius = 1.85f;
     // The master is the middle of the left side, not the centre of the footprint.
     private static readonly Vector2 TableCentre = new(0.5f, 0f);
 
@@ -205,12 +206,10 @@ public sealed partial class BilliardsSystem : EntitySystem
         if (!OnFelt(table, target))
             return;
 
-        EntityUid? white = null;
-        var centre = new EntityCoordinates(table, TableCentre);
-        foreach (var ball in _lookup.GetEntitiesInRange<BilliardBallComponent>(centre, 1.85f, LookupFlags.Dynamic))
+        Entity<PhysicsComponent>? white = null;
+        foreach (var ball in GetFeltBalls(table))
         {
-            // Do not hit a ball in someone's hand, in the tray, or on the next table.
-            if (!IsOnThisFelt(table, ball) || !TryComp<PhysicsComponent>(ball, out var body))
+            if (!TryComp<PhysicsComponent>(ball, out var body))
                 continue;
 
             if (body.LinearVelocity.LengthSquared() > RestSpeed * RestSpeed)
@@ -228,16 +227,16 @@ public sealed partial class BilliardsSystem : EntitySystem
                 return;
             }
 
-            white = ball.Owner;
+            white = (ball.Owner, body);
         }
 
-        if (white is not { } cueBall || !TryComp<PhysicsComponent>(cueBall, out var cueBody))
+        if (white is not { } cueBall)
         {
             Notify(user, "ss220-billiards-one-cue-ball");
             return;
         }
 
-        if (!_interaction.InRangeUnobstructed(user, cueBall))
+        if (!_interaction.InRangeUnobstructed(user, cueBall.Owner))
         {
             Notify(user, "ss220-billiards-out-of-reach");
             return;
@@ -249,26 +248,20 @@ public sealed partial class BilliardsSystem : EntitySystem
 
         // One ground-plane impulse. Ball-ball and cushion collisions belong to Robust.
         var speed = cue.Comp.ShotSpeed * _shotPower.GetMultiplier(cue.Owner);
-        _physics.ApplyLinearImpulse(cueBall, Vector2.Normalize(delta) * cueBody.Mass * speed, body: cueBody);
+        _physics.ApplyLinearImpulse(cueBall, Vector2.Normalize(delta) * cueBall.Comp.Mass * speed, body: cueBall.Comp);
     }
 
-    private bool IsOnThisFelt(EntityUid table, EntityUid ball)
+    // Match both the grid and the rotated footprint, excluding balls in hands or in the return tray.
+    private HashSet<Entity<BilliardBallComponent>> GetFeltBalls(EntityUid table)
     {
-        return !TerminatingOrDeleted(ball) && Transform(table).GridUid is { } grid &&
-               Transform(ball).ParentUid == grid && OnFelt(table, _transform.GetMapCoordinates(ball));
-    }
+        if (Transform(table).GridUid is not { } grid)
+            return [];
 
-    // The range only gets candidates. Both the grid and the rotated footprint must match:
-    // this deliberately excludes other tables' balls and balls in hands/containers.
-    private void GetFeltBalls(EntityUid table, List<EntityUid> balls)
-    {
-        balls.Clear();
         var centre = new EntityCoordinates(table, TableCentre);
-        foreach (var ball in _lookup.GetEntitiesInRange<BilliardBallComponent>(centre, 1.85f, LookupFlags.Dynamic))
-        {
-            if (IsOnThisFelt(table, ball))
-                balls.Add(ball.Owner);
-        }
+        var balls = _lookup.GetEntitiesInRange<BilliardBallComponent>(centre, FeltSearchRadius, LookupFlags.Dynamic);
+        balls.RemoveWhere(ball => TerminatingOrDeleted(ball) || Transform(ball).ParentUid != grid ||
+                                  !OnFelt(table, _transform.GetMapCoordinates(ball)));
+        return balls;
     }
 
     private bool OnFelt(EntityUid table, MapCoordinates position, float inset = 0f)

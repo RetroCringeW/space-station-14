@@ -27,8 +27,7 @@ public sealed partial class BilliardsSystem
             return;
 
         TryComp<BilliardBallComponent>(args.OtherEntity, out var otherBall);
-        if (otherBall == null &&
-            (!HasComp<BilliardSectionComponent>(args.OtherEntity) || args.OtherFixtureId == "footprint"))
+        if (otherBall == null && !HasComp<BilliardSectionComponent>(args.OtherEntity))
             return;
 
         if (otherBall != null && _containers.IsEntityInContainer(args.OtherEntity))

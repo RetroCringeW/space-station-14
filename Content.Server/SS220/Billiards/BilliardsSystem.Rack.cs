@@ -58,12 +58,11 @@ public sealed partial class BilliardsSystem
         }
 
         var objectBallCount = slots.Length - 1;
-        var balls = new List<EntityUid>(slots.Length);
-        GetFeltBalls(table, balls);
+        var balls = GetFeltBalls(table);
         foreach (var ball in tray.ContainedEntities)
         {
-            if (HasComp<BilliardBallComponent>(ball))
-                balls.Add(ball);
+            if (TryComp<BilliardBallComponent>(ball, out var component))
+                balls.Add((ball, component));
         }
 
         if (balls.Count != slots.Length)
@@ -75,27 +74,27 @@ public sealed partial class BilliardsSystem
         var numberedBalls = new Dictionary<int, EntityUid>(slots.Length);
         foreach (var ball in balls)
         {
-            if (TerminatingOrDeleted(ball) || !TryComp<BilliardBallComponent>(ball, out var component) ||
-                !TryComp<PhysicsComponent>(ball, out var body) || Transform(ball).Anchored)
+            if (TerminatingOrDeleted(ball) || !TryComp<PhysicsComponent>(ball, out var body) || Transform(ball).Anchored)
             {
                 Notify(user, "ss220-billiards-rack-blocked");
                 return;
             }
 
-            if (!tray.Contains(ball) && body.LinearVelocity.LengthSquared() > RestSpeed * RestSpeed)
+            var inTray = tray.Contains(ball);
+            if (!inTray && body.LinearVelocity.LengthSquared() > RestSpeed * RestSpeed)
             {
                 Notify(user, "ss220-billiards-wait");
                 return;
             }
 
-            if (tray.Contains(ball) && !_containers.CanRemove(ball, tray))
+            if (inTray && !_containers.CanRemove(ball, tray))
             {
                 Notify(user, "ss220-billiards-rack-blocked");
                 return;
             }
 
-            if (component.Number < 0 || component.Number > objectBallCount ||
-                !numberedBalls.TryAdd(component.Number, ball))
+            var number = ball.Comp.Number;
+            if (number < 0 || number > objectBallCount || !numberedBalls.TryAdd(number, ball.Owner))
             {
                 Notify(user, "ss220-billiards-rack-count", ("maxNumber", objectBallCount));
                 return;
@@ -118,7 +117,7 @@ public sealed partial class BilliardsSystem
 
             foreach (var other in _lookup.GetEntitiesInRange<BilliardBallComponent>(position, BallDiameter, LookupFlags.Dynamic))
             {
-                if (balls.Contains(other.Owner) || _containers.IsEntityInContainer(other.Owner) ||
+                if (balls.Contains(other) || _containers.IsEntityInContainer(other.Owner) ||
                     Transform(other).GridUid != grid)
                     continue;
                 if (Vector2.DistanceSquared(_transform.GetWorldPosition(other.Owner), position.Position) < BallDiameter * BallDiameter)
